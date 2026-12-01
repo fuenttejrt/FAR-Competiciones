@@ -77,6 +77,34 @@
         {
           "applicability": "temporada_en_fuente",
           "categories": [
+            "M16"
+          ],
+          "id": 520,
+          "name": "CIRCULAR Nº 13 · Campeonato Andaluz M16 Femenino 10s",
+          "official_url": "https://farugby.matchready.es/uploads/documentation/files/upload-6b0dc5b846441-documentation_file.pdf",
+          "review": "pendiente_revision",
+          "source": "FAR",
+          "type": "circular",
+          "url": "https://sqrvvcklmudhonrqauey.supabase.co/storage/v1/object/public/documentos-oficiales/8845b5b886f2d64193ee3d4c65455af17050e3d1313dba2ea193656066a8559e.pdf",
+          "version": 1
+        },
+        {
+          "applicability": "temporada_en_fuente",
+          "categories": [
+            "M16"
+          ],
+          "id": 521,
+          "name": "CIRCULAR Nº 13 · Multiacta Campeonato Andaluz M16 Femenino 10s",
+          "official_url": "https://farugby.matchready.es/uploads/documentation/files/upload-6b0dc609e93ae-documentation_file.pdf",
+          "review": "pendiente_revision",
+          "source": "FAR",
+          "type": "circular",
+          "url": "https://sqrvvcklmudhonrqauey.supabase.co/storage/v1/object/public/documentos-oficiales/41d0ffb90c5d96265eb88788ffa40f6f9700fe91d965d69f921a2083d4078575.pdf",
+          "version": 1
+        },
+        {
+          "applicability": "temporada_en_fuente",
+          "categories": [
             "Generales"
           ],
           "id": 2,
