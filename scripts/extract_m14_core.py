@@ -233,12 +233,17 @@ def extract_events(raw,m,core):
                         print('Validación eventos',m['id'],heading,side,'minutos ausentes',missing_minute,'dorsales inválidos',unknown_dorsal,'entra igual sale',same_dorsal)
                         print(heading,side,'eventos',len(events),'incompletos',invalid,'tokens desconocidos',len(unknown))
             if found!={'local','visitante'}: print(heading,'bloques incompletos',len(found))
+    return simulate_events(timeline,roster,starting,m)
+
+
+def simulate_events(timeline,roster,starting,m):
+    participation={}
     # Compare simultaneous events by shared dorsals; independent events commute.
     occupancy={}
     sanction_minutes={}
     returns=0
     for side in ('local','visitante'):
-        active=set(starting[side]); banned=set(); suspended={}; minutes={d:0 for d in roster[side]}
+        active=set(starting[side]); banned=set(); suspended={}; return_to_field=set(); minutes={d:0 for d in roster[side]}
         sanctioned=Counter()
         issues=[]; compatible=0; ambiguous=0; counts=[]
         events=sorted(timeline[side],key=lambda e:e[0])
@@ -246,9 +251,10 @@ def extract_events(raw,m,core):
             returning={d for d,end in suspended.items() if end==t}
             for d in returning:
                 del suspended[d]
-                if d not in banned:
+                if d not in banned and d in return_to_field:
                     active.add(d)
                     returns+=int(t<36)
+                return_to_field.discard(d)
             current=[e for e in events if e[0]==t]
             touched=[d for e in current for d in e[2]]
             repeated = len(touched)!=len(set(touched))
@@ -279,10 +285,13 @@ def extract_events(raw,m,core):
                     else: active.remove(leave); active.add(enter)
                 else:
                     d=ds[0]
-                    if d not in active: issues.append('sanción fuera de campo')
+                    was_active=d in active
                     active.discard(d)
-                    if kind=='Expulsiones definitivas': banned.add(d); suspended.pop(d,None)
-                    else: suspended[d]=t+5
+                    if kind=='Expulsiones definitivas':
+                        banned.add(d); suspended.pop(d,None); return_to_field.discard(d)
+                    else:
+                        if was_active: return_to_field.add(d)
+                        suspended[d]=t+5
             if len(active)>15: issues.append('exceso jugadores')
             if t<36:
                 counts.append(len(active))

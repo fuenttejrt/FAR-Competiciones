@@ -4,7 +4,7 @@ returns jsonb language plpgsql security invoker set search_path=public,pg_temp a
 declare total integer; different integer; updated integer:=0; added integer:=0; result jsonb;
 begin
  if p_simular is null then raise exception 'Modo obligatorio'; end if;
- lock table competiciones,equipos,jornadas,partidos,actas,alineaciones,anotaciones,sanciones,estadisticas_equipos in share row exclusive mode;
+ lock table competiciones,equipos,jornadas,partidos,actas,alineaciones,anotaciones,sanciones,sustituciones,estadisticas_equipos in share row exclusive mode;
  create temporary table far119_matches on commit drop as
  select p.* from partidos p join jornadas jo on jo.id=p.jornada_id join competiciones c on c.id=jo.competicion_id
  where c.id_oficial in ('35/11','35/12','35/15') and exists(select 1 from actas a where a.partido_id=p.id);
@@ -37,7 +37,11 @@ begin
   select s.partido_id,s.equipo_id,t.minute,
   (select count(*) from alineaciones a where a.partido_id=s.partido_id and a.equipo_id=s.equipo_id and a.titular)
   -(select count(distinct a.jugador_id) from sanciones a where a.partido_id=s.partido_id and a.equipo_id=s.equipo_id and a.minuto<=t.minute
-    and (a.tipo='definitiva' or t.minute<a.minuto+5)) active
+    and (a.tipo='definitiva' or t.minute<a.minuto+5)
+    -- Only a card received while on the field reduces the team.
+    and (coalesce((select al.titular::int from alineaciones al where al.partido_id=a.partido_id and al.equipo_id=a.equipo_id and al.jugador_id=a.jugador_id),0)
+      + (select count(*) from sustituciones su where su.partido_id=a.partido_id and su.equipo_id=a.equipo_id and su.jugador_entra_id=a.jugador_id and su.minuto<=a.minuto)
+      - (select count(*) from sustituciones su where su.partido_id=a.partido_id and su.equipo_id=a.equipo_id and su.jugador_sale_id=a.jugador_id and su.minuto<=a.minuto))>0) active
   from pg_temp.far119_sides s cross join generate_series(0,35) t(minute)
  ), balance as (
   select a.partido_id,a.equipo_id,count(*) filter(where a.active>b.active)::int superior,
@@ -94,4 +98,8 @@ begin
 end; $$;
 revoke all on function public.recalcular_equipos_m14(boolean) from public,anon,authenticated;
 grant execute on function public.recalcular_equipos_m14(boolean) to service_role;
+create or replace function public.soporte_sanciones_banquillo_m14()
+returns boolean language sql security invoker set search_path=public,pg_temp as $ select true; $;
+revoke all on function public.soporte_sanciones_banquillo_m14() from public,anon,authenticated;
+grant execute on function public.soporte_sanciones_banquillo_m14() to service_role;
 commit;
