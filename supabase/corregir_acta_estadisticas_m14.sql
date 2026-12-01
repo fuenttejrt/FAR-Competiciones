@@ -84,7 +84,7 @@ begin
     if k<>'sustituciones' and not (k='anotaciones' and v->>'tipo'='ensayo_castigo') then
      select id,jugador_id into strict al,jid from alineaciones where partido_id=p.id and equipo_id=team and alineaciones.dorsal=v_dorsal;
     end if;
-    if k<>'participaciones' and (coalesce((v->>'minuto')::int,-1) not between 0 and 36 or coalesce((v->>'orden_evento')::int,0)<1) then raise exception 'Tiempo u orden invalido'; end if;
+    if k<>'participaciones' and (coalesce((v->>'minuto')::int,-1)<0 or (k<>'anotaciones' and (v->>'minuto')::int>36) or coalesce((v->>'orden_evento')::int,0)<1) then raise exception 'Tiempo u orden invalido'; end if;
     if k='anotaciones' then
      if coalesce(v->>'tipo','') not in ('ensayo','transformacion','golpe_castigo','drop','ensayo_castigo') or (v->>'puntos')::int is distinct from (case v->>'tipo' when 'ensayo' then 5 when 'transformacion' then 2 when 'golpe_castigo' then 3 when 'drop' then 3 when 'ensayo_castigo' then 7 end) or (v->>'tipo'='ensayo_castigo' and v_dorsal is not null) then raise exception 'Anotacion invalida'; end if;
      insert into anotaciones(partido_id,equipo_id,jugador_id,dorsal,minuto,orden_evento,tipo,puntos,verificada) values(p.id,team,jid,v_dorsal,(v->>'minuto')::int,(v->>'orden_evento')::int,v->>'tipo',(v->>'puntos')::int,true);
