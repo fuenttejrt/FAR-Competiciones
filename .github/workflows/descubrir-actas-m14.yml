@@ -302,7 +302,7 @@ jobs:
               def redirect_request(self,*args,**kwargs):return None
           pdf_opener=urllib.request.build_opener(NoRedirect())
           pdf_counts=Counter()
-          audit_pdfs=existing_actas if os.environ.get('EVENTO')!='schedule' else []
+          audit_pdfs=existing_actas if os.environ.get('EVENTO')!='schedule' and os.environ.get('GUARDAR_ACTAS')!='true' else []
           identities94={v['id']:str(v['licencia']) for v in get('jugadores',{'select':'id,licencia'})} if audit_pdfs else {}
           plans101=[]
           dbplayers102={}
@@ -779,7 +779,7 @@ jobs:
               except urllib.error.HTTPError as exc:
                   try:error121=json.loads(exc.read())
                   except Exception:error121={}
-                  print('DIAGNOSTICO IMPORTADOR 121',exc.code,error121.get('code',''),flush=True)
+                  print('DIAGNOSTICO IMPORTADOR 121','partido',plan121['partido'],exc.code,error121.get('code',''),error121.get('message','')[:200],flush=True)
                   raise SystemExit('Simulacion integral de nueva acta fallida')
               if any(result121.get(k)!=v for k,v in expected121.items()) or any(type(result121.get(k)) is not int or result121[k]<1 for k in ('estadisticas_jugadores','estadisticas_equipos')):raise SystemExit('Simulacion integral de acta y estadisticas discrepante')
               # The candidate must remain empty and eligible after simulation.
