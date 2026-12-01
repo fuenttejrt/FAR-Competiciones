@@ -251,7 +251,25 @@ def extract_events(raw,m,core):
                     returns+=int(t<36)
             current=[e for e in events if e[0]==t]
             touched=[d for e in current for d in e[2]]
-            if len(touched)!=len(set(touched)) or returning.intersection(touched):
+            repeated = len(touched)!=len(set(touched))
+            # Resolve same-minute substitution chains only when all valid orders
+            # produce the same final lineup. Never guess a sanction's order.
+            if repeated and not returning.intersection(touched) and len(current)<=7 and all(e[1]=='Cambios' for e in current):
+                from itertools import permutations
+                outcomes={}
+                for order in permutations(current):
+                    trial=set(active)
+                    for event in order:
+                        enter,leave=event[2]
+                        if leave not in trial or enter in trial or enter in banned or enter in suspended:
+                            break
+                        trial.remove(leave); trial.add(enter)
+                    else:
+                        outcomes.setdefault(frozenset(trial),order)
+                if len(outcomes)==1:
+                    current=list(next(iter(outcomes.values())))
+                    repeated=False
+            if repeated or returning.intersection(touched):
                 ambiguous+=1; issues.append('orden ambiguo')
             elif len(current)>1: compatible+=1
             for _,kind,ds,code in current:
