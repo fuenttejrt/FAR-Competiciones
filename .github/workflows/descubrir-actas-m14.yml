@@ -685,6 +685,7 @@ jobs:
               except Exception as exc:
                   pdf_counts['error']+=1
                   print('ERROR PDF 88',a['partido'],type(exc).__name__)
+                  if isinstance(exc,ValueError):print('VALIDACION RECHAZADA',a['partido'],str(exc)[:160])
           print('VALIDACION PDF 88',json.dumps(dict(pdf_counts),sort_keys=True),'solo lectura')
           if pdf_counts['error'] or pdf_counts['legibles']!=len(audit_pdfs)+len(new_actas):raise SystemExit('Validación PDF incompleta')
           if audit_pdfs:
