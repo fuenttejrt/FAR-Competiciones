@@ -107,6 +107,34 @@
           "categories": [
             "Generales"
           ],
+          "id": 580,
+          "name": "CIRCULAR Nº 14 · Encuentros Andaluces M13 Femenino X",
+          "official_url": "https://farugby.matchready.es/uploads/documentation/files/upload-6b0e90b0c63a3-documentation_file.pdf",
+          "review": "pendiente_revision",
+          "source": "FAR",
+          "type": "circular",
+          "url": "https://sqrvvcklmudhonrqauey.supabase.co/storage/v1/object/public/documentos-oficiales/2e1b6aa781baf5599490cf4c5f2ab60338aa06e39e05dbe761585f7a327f45c1.pdf",
+          "version": 1
+        },
+        {
+          "applicability": "temporada_en_fuente",
+          "categories": [
+            "Generales"
+          ],
+          "id": 581,
+          "name": "CIRCULAR Nº 14 · Multiacta Encuentros Andaluces M13 Femenino X",
+          "official_url": "https://farugby.matchready.es/uploads/documentation/files/upload-6b0e90d21e13c-documentation_file.pdf",
+          "review": "pendiente_revision",
+          "source": "FAR",
+          "type": "circular",
+          "url": "https://sqrvvcklmudhonrqauey.supabase.co/storage/v1/object/public/documentos-oficiales/a821b9a870b8beee555c608408f5ad1cbb790c3053dfc8734989f42845d4353f.pdf",
+          "version": 1
+        },
+        {
+          "applicability": "temporada_en_fuente",
+          "categories": [
+            "Generales"
+          ],
           "id": 2,
           "name": "CIRCULAR Nº 2 · Normas  Generales sobre el desarrollo de las Competiciones Organizadas por la FAR",
           "official_url": "https://farugby.matchready.es/uploads/documentation/files/upload-6a984dc56389a-documentation_file.pdf",
