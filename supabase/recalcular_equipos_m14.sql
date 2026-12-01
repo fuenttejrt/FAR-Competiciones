@@ -99,7 +99,7 @@ end; $$;
 revoke all on function public.recalcular_equipos_m14(boolean) from public,anon,authenticated;
 grant execute on function public.recalcular_equipos_m14(boolean) to service_role;
 create or replace function public.soporte_sanciones_banquillo_m14()
-returns boolean language sql security invoker set search_path=public,pg_temp as $ select true; $;
+returns boolean language sql security invoker set search_path=public,pg_temp as 'select true;';
 revoke all on function public.soporte_sanciones_banquillo_m14() from public,anon,authenticated;
 grant execute on function public.soporte_sanciones_banquillo_m14() to service_role;
 commit;
