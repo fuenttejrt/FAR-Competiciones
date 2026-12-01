@@ -1,4 +1,5 @@
 name: Validar automatizacion M14
+# Revalidar importacion tras instalar el soporte de tarjetas en banquillo.
 on:
   workflow_dispatch:
   push:
