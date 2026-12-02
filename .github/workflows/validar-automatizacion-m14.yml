@@ -64,6 +64,20 @@ jobs:
                           return
                   time.sleep(20)
               raise SystemExit('Tiempo limite: consultar ejecucion hija antes de repetir')
+          # Recover only the identified stale queued run, never an active import.
+          stale_id=46858105332
+          stale=api('actions/runs/'+str(stale_id))
+          if stale['status']=='queued':
+              jobs=api('actions/runs/'+str(stale_id)+'/jobs')['jobs']
+              if any(j['status']=='in_progress' for j in jobs):
+                  raise SystemExit('La importacion anterior ha iniciado: no cancelar')
+              api('actions/runs/'+str(stale_id)+'/cancel',{})
+              print('Cancelacion solicitada para la ejecucion en cola',stale_id,flush=True)
+              deadline=time.monotonic()+180
+              while time.monotonic()<deadline:
+                  if api('actions/runs/'+str(stale_id))['status']=='completed':break
+                  time.sleep(5)
+              else:raise SystemExit('La cancelacion sigue pendiente en GitHub')
           run('detectar-cambios-m14.yml',{'aplicar_correcciones':True},'Correcciones autorizadas')
           run('descubrir-actas-m14.yml',{'guardar_actas':True,'actualizar_resultados':True,'actualizar_calendario':True,'probar_modo_autorizado':False},'Nuevas actas y resultados autorizados')
           print('VALIDACION 125: ambos flujos autorizados completados',flush=True)
