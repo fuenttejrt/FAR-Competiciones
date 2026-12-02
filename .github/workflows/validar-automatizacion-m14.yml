@@ -71,7 +71,13 @@ jobs:
               jobs=api('actions/runs/'+str(stale_id)+'/jobs')['jobs']
               if any(j['status']=='in_progress' for j in jobs):
                   raise SystemExit('La importacion anterior ha iniciado: no cancelar')
-              api('actions/runs/'+str(stale_id)+'/cancel',{})
+              try:
+                  api('actions/runs/'+str(stale_id)+'/cancel',{})
+              except SystemExit as exc:
+                  if str(exc)!='GitHub API HTTP 409':raise
+                  if api('actions/runs/'+str(stale_id))['status']!='queued':
+                      raise SystemExit('El estado ha cambiado: revisar antes de forzar cancelacion')
+                  api('actions/runs/'+str(stale_id)+'/force-cancel',{})
               print('Cancelacion solicitada para la ejecucion en cola',stale_id,flush=True)
               deadline=time.monotonic()+180
               while time.monotonic()<deadline:
