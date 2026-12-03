@@ -1,5 +1,5 @@
 name: Validar automatizacion M14
-# Revalidar importacion con diagnostico preciso del rechazo SQL.
+# Revalidar importacion con identidades actualizadas entre actas.
 on:
   workflow_dispatch:
   push:

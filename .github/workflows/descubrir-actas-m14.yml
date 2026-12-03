@@ -35,7 +35,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pip install beautifulsoup4 pypdf pdfplumber
-      - run: python -m unittest scripts.test_bench_cards_m14
+      - run: python -m unittest scripts.test_bench_cards_m14 scripts.test_import_m14_identity
       - name: Comparar calendarios y actualizar en ejecución autorizada
         env:
           ACTUALIZAR: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.actualizar_calendario) }}
@@ -49,6 +49,7 @@ jobs:
           python -u - <<'PY'
           import os,json,re,urllib.request,urllib.parse,unicodedata,io,hashlib
           from pypdf import PdfReader
+          from scripts.import_m14_identity import refresh_new_player_ids
           from scripts.extract_m14_core import extract_roster_scoring, extract_events, extract_staff
           import contextlib
           from datetime import datetime
@@ -915,13 +916,14 @@ jobs:
                   print('ACTAS 121 aplazadas: cambios de calendario detectados',flush=True)
               else:
                   for plan121 in plans101:
+                      plan121=refresh_new_player_ids(plan121,get,norm)
                       req121=urllib.request.Request(base+'/rest/v1/rpc/importar_acta_estadisticas_m14',data=json.dumps(dict(p_acta=plan121,p_simular=False)).encode(),headers={'apikey':key,'Content-Type':'application/json'},method='POST')
                       try:
                           with pdf_opener.open(req121,timeout=45) as resp:saved121=json.load(resp)
                       except urllib.error.HTTPError as exc:
                           try:error121=json.loads(exc.read())
                           except Exception:error121={}
-                          print('DIAGNOSTICO GUARDADO ACTAS 121',exc.code,error121.get('code',''),flush=True)
+                          print('DIAGNOSTICO GUARDADO ACTAS 121','partido',plan121['partido'],exc.code,error121.get('code',''),error121.get('message','')[:200],flush=True)
                           raise SystemExit('Guardado conjunto de acta y estadisticas fallido')
                       if saved121.get('estado') not in ('importado','existente') or saved121.get('simulacion') is not False:
                           raise SystemExit('Guardado conjunto discrepante')
