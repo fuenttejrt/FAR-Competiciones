@@ -3251,7 +3251,7 @@ private void profileRing(LinearLayout parent,int[] values,int[] colors,String la
                     }
                     if(selectedTab.equals("Calendario")&&isAwaitingMatchResult(row)){
                         TextView pending=txt("Pendiente de resultado",10,0xffffca65);
-                        pending.setGravity(Gravity.CENTER);
+                        pending.setGravity(android.view.Gravity.CENTER);
                         center.addView(pending);
                     }
                     line.addView(center,new LinearLayout.LayoutParams(-2,-2));
