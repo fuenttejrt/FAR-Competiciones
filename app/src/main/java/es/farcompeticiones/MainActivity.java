@@ -2345,9 +2345,19 @@ public class MainActivity extends Activity {
         long date=matchTimestamp(row,true);
         return date<0||date>=System.currentTimeMillis();
     }
+    boolean isAwaitingMatchResult(org.json.JSONObject row){
+        if(isScore(row.optString("score","")))return false;
+        String home=teamKey(row.optString("home","")),away=teamKey(row.optString("away",""));
+        if(home.isEmpty()||away.isEmpty()||isRestTeam(home)||isRestTeam(away))return false;
+        long date=matchTimestamp(row,true);
+        return date>=0&&date<System.currentTimeMillis();
+    }
+    boolean isRestTeam(String key){
+        return key.equals("descansa")||key.equals("descanso")||key.equals("bye")||key.equals("exento");
+    }
     boolean matchVisible(org.json.JSONObject row){
         if(selectedTab.equals("Resultados"))return isPlayedMatch(row);
-        if(selectedTab.equals("Calendario")&&calendarUpcomingOnly)return isUpcomingMatch(row);
+        if(selectedTab.equals("Calendario")&&calendarUpcomingOnly)return isUpcomingMatch(row)||isAwaitingMatchResult(row);
         return true;
     }
     String teamKey(String name){
@@ -2817,7 +2827,7 @@ private void profileRing(LinearLayout parent,int[] values,int[] colors,String la
                 if(selectedMatchGroup>=groupIds.size())selectedMatchGroup=-1;
                 Spinner picker=new Spinner(this);
                 java.util.ArrayList<String> options=new java.util.ArrayList<>();
-                options.add(selectedTab.equals("Calendario")&&calendarUpcomingOnly?"Próximas jornadas":selectedTab.equals("Resultados")?"Todos los resultados":"Todas las jornadas");
+                options.add(selectedTab.equals("Calendario")&&calendarUpcomingOnly?"Próximas y pendientes":selectedTab.equals("Resultados")?"Todos los resultados":"Todas las jornadas");
                 options.addAll(groupNames);
                 if(selectedTab.equals("Calendario"))options.add(calendarUpcomingOnly?"Ver calendario completo":"Ver próximos partidos");
                 ArrayAdapter<String> adapter=new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,options){
@@ -3239,6 +3249,11 @@ private void profileRing(LinearLayout parent,int[] values,int[] colors,String la
                             center.addView(time);
                         }
                     }
+                    if(selectedTab.equals("Calendario")&&isAwaitingMatchResult(row)){
+                        TextView pending=txt("Pendiente de resultado",10,0xffffca65);
+                        pending.setGravity(Gravity.CENTER);
+                        center.addView(pending);
+                    }
                     line.addView(center,new LinearLayout.LayoutParams(-2,-2));
                     line.addView(right,new LinearLayout.LayoutParams(0,-2,1));
                     String organizerText=organizer>=0?full.substring(organizer+"organizador:".length()).replaceFirst("^\\s*[:\\-]\\s*","").trim():"";
@@ -3260,7 +3275,18 @@ private void profileRing(LinearLayout parent,int[] values,int[] colors,String la
                 }
             }
         }
-        if(count==0)body.addView(txt(selectedTab.equals("Resultados")?"No hay resultados finalizados disponibles en los datos importados.":selectedTab.equals("Calendario")&&calendarUpcomingOnly?"No hay próximos partidos en los datos guardados. Pulsa «Ver todas las jornadas» o «Actualizar» para consultar novedades.":"No hay datos estructurados para esta pestaña. Pulsa Actualizar para volver a importar desde MatchReady.",13,Color.LTGRAY));
+        if(count==0){
+            if(selectedTab.equals("Calendario")&&calendarUpcomingOnly){
+                body.addView(txt("No hay próximos partidos ni resultados pendientes en los datos guardados.",13,Color.LTGRAY));
+                button("Ver calendario completo",()->{
+                    calendarUpcomingOnly=false;
+                    selectedMatchGroup=-1;
+                    showCompetitionTab("Calendario");
+                });
+            }else{
+                body.addView(txt(selectedTab.equals("Resultados")?"No hay resultados finalizados disponibles en los datos importados.":"No hay datos estructurados para esta pestaña. Pulsa Actualizar para volver a importar desde MatchReady.",13,Color.LTGRAY));
+            }
+        }
         else {TextView source=txt("MatchReady · Datos guardados en el móvil",10,0xff8ca6a2);source.setPadding(dp(8),dp(9),0,dp(4));body.addView(source);}
     }
     void refreshNative(String url){
